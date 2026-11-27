@@ -197,3 +197,74 @@ function setOwner(n, who) {
         Owner15 = who;
     }
 }
+
+function cell(n) {
+    let colorStart = "";
+    let colorEnd = "";
+    if (getOwner(n) === 1) {
+        colorStart = "\x1b[94m"; // Blue
+        colorEnd = "\x1b[0m"; // Reset
+    } if (getOwner(n) === 2) {
+        colorStart = "\x1b[91m"; // Red
+        colorEnd = "\x1b[0m"; // Reset
+    }
+
+    let pieceText = "     ";
+    if (myPos === n && comPos === n) {
+        pieceText = "○●   ";
+    } else if (myPos === n) {
+        pieceText = "○    ";
+    } else if (comPos === n) {
+        pieceText = "●    ";
+    }
+
+    let namePad = "";
+    let nameWidth = tileName(n).length * 2;
+    while (nameWidth < 8) {
+        namePad = namePad + " ";
+        nameWidth++;
+    }
+
+    return colorStart + tileName(n) + colorEnd + namePad + pieceText;
+}
+function drawBoard() {
+    const s4 = "    ";
+    const pad12 = s4 + s4 + s4;
+    const pad13 = pad12 + " ";
+    const pad14 = pad12 + "  ";
+    const gap = pad14 + pad13 + pad14;
+    const title = pad14 + "브루마블 미니" + pad14;
+
+    const d13 = "─────────────";
+    const lineTop = "┌" + d13 + "┬" + d13 + "┬" + d13 + "┬" + d13 + "┬" + d13 + "┐";
+    const lineMid = "├" + d13 + "┼" + d13 + "┴" + d13 + "┴" + d13 + "┼" + d13 + "┤";
+    const lineSide = "├" + d13 + "┤" + gap + "├" + d13 + "┤";
+    const lineMid2 = "├" + d13 + "┼" + d13 + "┬" + d13 + "┬" + d13 + "┼" + d13 + "┤";
+    const lineBottom = "└" + d13 + "┴" + d13 + "┴" + d13 + "┴" + d13 + "┴" + d13 + "┘";
+
+    console.log(lineTop)
+    console.log("│" + cell(8) + "│" + cell(9) + "│" + cell(10) + "│" + cell(11) + "│" + cell(12) + "│");
+    console.log(lineMid)
+    console.log("│" + cell(7) + "│" + gap + "│" + cell(13) + "│");
+    console.log(lineSide)
+    console.log("│" + cell(6) + "│" + title + "│" + cell(14) + "│");
+    console.log(lineSide)
+    console.log("│" + cell(5) + "│" + gap + "│" + cell(15) + "│");
+    console.log(lineMid2)
+    console.log("│" + cell(4) + "│" + cell(3) + "│" + cell(2) + "│" + cell(1) + "│" + cell(0) + "│");
+    console.log(lineBottom)
+
+    console.log("○ 내 말   ● 컴퓨터 말   파랑색 = 내 땅   빨강색 = 컴퓨터 땅");
+}
+
+function addLog(text) {
+    log = log + text + "\n";
+}
+
+function showScreen() {
+    console.clear();
+    console.log(`현재 ${round}/20 라운드!`);
+    drawBoard();
+    console.log(`내 돈: ${myMoney}만원  컴퓨터 돈: ${comMoney}만원`);
+    console.log(log);
+}
