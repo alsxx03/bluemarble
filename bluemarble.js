@@ -400,3 +400,41 @@ async function playTurn(who) {
     saveState(who, pos, money);
     showScreen();
 }
+
+async function main() {
+    addLog("땅을 사고 통행료를 받아 재산을 불려 보세요! (돈 단위: 만원)");
+    addLog("엔터를 누르면 주사위를 굴려요. 출발점을 지날 때마다 월급 100만원!");
+    showScreen();
+
+    while (round < 20 && myMoney >= 0 && comMoney >= 0) {
+        round++
+
+        await playTurn(1)
+
+        if (myMoney >= 0) {
+            await playTurn(2);
+        }
+    }
+
+    const myAssets = calcAssets(1)
+    const comAssets = calcAssets(2)
+    console.log("━━━━━━━━ 게임 끝! ━━━━━━━━")
+    console.log(`○ 내 재산 ${myAssets}만원 (돈 ${myMoney})`);
+    console.log(`● 컴퓨터 재산 ${comAssets}만원 (돈 ${comMoney})`);
+
+    if (myMoney < 0) {
+        console.log("\n 파산했어요... 컴퓨터 승리!");
+    } else if (comMoney < 0) {
+        console.log("\n 컴퓨터가 파산했어요! 내가 이겼어요!!");
+    } else if (myAssets < comAssets) {
+        console.log("\n 컴퓨터가 재산이 더 많아요... 내가 졌어요.");
+    } else if (comAssets < myAssets) {
+        console.log("\n 내가 더 재산이 많아요! 내가 이겼어요!!");
+    } else {
+        console.log("\n재산이 똑같아요! 무승부!");
+    }
+
+    rl.close();
+}
+
+main();
