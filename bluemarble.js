@@ -268,3 +268,135 @@ function showScreen() {
     console.log(`내 돈: ${myMoney}만원  컴퓨터 돈: ${comMoney}만원`);
     console.log(log);
 }
+
+function calcAssets(who) {
+    let total = myMoney;
+    if (who === 2) {
+        total = comMoney;
+    }
+
+    let i = 0;
+    while (i < 16) {
+        if (getOwner(i) === who) {
+            total = total + tilePrice(i);
+        }
+        i++;
+    }
+    return total;
+}
+
+function saveState(who, pos, money) {
+    if (who === 1) {
+        myPos = pos;
+        myMoney = money;
+    } else {
+        comPos = pos;
+        comMoney = money;
+    }
+}
+
+async function playTurn(who) {
+    let name = "나";
+    let subject = "내가";
+    let otherName = "컴퓨터";
+    let pos = myPos;
+    let money = myMoney
+    if (who === 2) {
+        name = "컴퓨터";
+        subject = "컴퓨터가";
+        otherName = "나";
+        pos = comPos;
+        money = comMoney;
+    }
+
+    if (who === 1) {
+        await ask("엔터를 누르면 주사위를 굴립니다.");
+        log = ""
+    } else {
+        await ask("엔터를 누르면 컴퓨터가 주사위를 굴립니다.");
+        log = ""
+    }
+
+    const dice = fandom(1, 6);
+    pos = pos + dice
+    addLog(`[${name}] 주사위 ${dice}`);
+
+    if (pos >= 16) {
+        pos = pos - 16;
+        money = money + 100;
+        addLog("   출발점을 지나서 월급 100만원을 받았어요!");
+    }
+
+    addLog(`   -> ${pos}번 칸 (${tileName(pos)}) 도착`)
+
+    const price = tilePrice(pos);
+
+    if (price > 0) {
+        const landOwner = getOwner(pos)
+
+        if (landOwner === 0) {
+            let wantBuy = false;
+
+            if (money < price) {
+                if (who === 1) {
+                    addLog(`   돈이 부족해서 ${tileName(pos)} 땅(${price}만원)을 살 수 없어요.`);
+                }
+            } else if (who === 1) {
+                saveState(who, pos, money);
+                showScreen();
+                const answer = await ask(`${tileName(pos)} 땅을(${price}만원) 살까요? (y/n): `)
+
+                if (answer.toLowerCase() === "y") {
+                    wantBuy = true;
+                }
+            } else if (money - price >= 20 && fandom(1, 100) <= 80) {
+                wantBuy = true;
+            }
+
+            if (wantBuy === true) {
+                money = money - price;
+                setOwner(pos, who);
+                addLog(`   ${subject} ${tileName(pos)} 땅을 ${price}만원에 샀어요!`);
+            }
+        } else if (landOwner === who) {
+            if (who === 1) {
+                addLog("   내 땅이에요. 편하게 쉬어가요.");
+            } else {
+                addLog("   컴퓨터의 땅이에요. 편하게 쉬어가요.")
+            }
+        } else {
+            const toll = tileToll(pos);
+            money = money - toll;
+            if (who === 1) {
+                comMoney = comMoney + toll;
+            } else {
+                myMoney = myMoney + toll;
+            }
+            addLog(`   ${otherName}의 땅이에요. 통행료 ${toll}만원을 지불하세요!`);
+        }
+    } else if (pos === 6 || pos === 9) {
+        const key = fandom(1, 4);
+        if (key === 1) {
+            money = money + 200;
+            addLog("   황금열쇠: 복권에 당첨 됐어요! +200만원")
+        } else if (key === 2) {
+            money = money - 100;
+            addLog("   황금열쇠: 병원비를 냈어요... -100만원")
+        } else if (key === 3) {
+            money = money + 100;
+            addLog("   황금열쇠: 보너스를 받았어요! +100만원")
+        } else if (key === 4) {
+            money = money - 150;
+            addLog("   황금열쇠: 이사 비용이 들었어요... -150만원")
+        }
+    } else if (pos === 12) {
+        money = money - 50;
+        addLog("   세금 50만원을 냈어요.")
+    } else if (pos === 4) {
+        addLog("   무인도에 도착했습니다. 아무 일도 없이 푹 쉬었어요.")
+    }
+
+
+    saveState(who, pos, money);
+    showScreen();
+}
